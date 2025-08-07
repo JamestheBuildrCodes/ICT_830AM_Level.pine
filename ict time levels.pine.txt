@@ -1,0 +1,119 @@
+//@version=6
+indicator("ICT Levels (12AM, 8:30AM, 9:30AM, 2PM, 6PM)", overlay=true, max_labels_count=500, max_lines_count=500)
+
+// Timezone
+nyTime = "America/New_York"
+
+// --- User Settings for Line & Text Colors ---
+color12amLine = input.color(color.blue, "12 AM Line Color")
+color12amText = input.color(color.rgb(0, 0, 150), "12 AM Text Color")
+
+color830Line = input.color(color.green, "8:30 AM Line Color")
+color830Text = input.color(color.rgb(36, 15, 98), "8:30 AM Text Color")
+
+color930Line = input.color(color.orange, "9:30 AM Line Color")
+color930Text = input.color(color.rgb(43, 14, 98), "9:30 AM Text Color")
+
+color2pmLine = input.color(color.red, "2 PM Line Color")
+color2pmText = input.color(color.rgb(150, 0, 0), "2 PM Text Color")
+
+color6pmLine = input.color(color.purple, "6 PM Line Color")
+color6pmText = input.color(color.rgb(34, 33, 80), "6 PM Text Color")
+
+// --- Variables ---
+var line line12am = na
+var label label12am = na
+var line line830am = na
+var label label830am = na
+var line line930am = na
+var label label930am = na
+var line line2pm = na
+var label label2pm = na
+var line line6pm = na
+var label label6pm = na
+var int lastDay = na
+
+// Function to get today's specific time price
+f_getTodayLevel(hour, minute) =>
+    t = timestamp(nyTime, year, month, dayofmonth, hour, minute)
+    time >= t and time[1] < t ? open : na
+
+// Get current NY day
+currentDay = dayofmonth(time, nyTime)
+todayNY = dayofmonth(timenow, nyTime)
+
+// --- Only run if chart bar is today ---
+if currentDay == todayNY
+    // Midnight reset
+    if currentDay != lastDay
+        if not na(line12am)
+            line.delete(line12am)
+        if not na(label12am)
+            label.delete(label12am)
+        if not na(line830am)
+            line.delete(line830am)
+        if not na(label830am)
+            label.delete(label830am)
+        if not na(line930am)
+            line.delete(line930am)
+        if not na(label930am)
+            label.delete(label930am)
+        if not na(line2pm)
+            line.delete(line2pm)
+        if not na(label2pm)
+            label.delete(label2pm)
+        if not na(line6pm)
+            line.delete(line6pm)
+        if not na(label6pm)
+            label.delete(label6pm)
+        line12am := na
+        label12am := na
+        line830am := na
+        label830am := na
+        line930am := na
+        label930am := na
+        line2pm := na
+        label2pm := na
+        line6pm := na
+        label6pm := na
+        lastDay := currentDay
+
+    // --- 12:00 AM ---
+    price12am = f_getTodayLevel(0, 0)
+    if not na(price12am)
+        endIndex = bar_index + 100
+        line12am := line.new(bar_index, price12am, endIndex, price12am, extend=extend.none, color=color12amLine, width=1)
+        labelGap = endIndex + 10
+        label12am := label.new(labelGap, price12am, "12 AM", textcolor=color12amText, size=size.tiny, style=label.style_label_right, color=color.new(color.white, 100))
+
+    // --- 8:30 AM ---
+    price830am = f_getTodayLevel(8, 30)
+    if not na(price830am)
+        endIndex = bar_index + 100
+        line830am := line.new(bar_index, price830am, endIndex, price830am, extend=extend.none, color=color830Line, width=1)
+        labelGap = endIndex + 10
+        label830am := label.new(labelGap, price830am, "8:30 AM", textcolor=color830Text, size=size.tiny, style=label.style_label_right, color=color.new(color.white, 100))
+
+    // --- 9:30 AM ---
+    price930am = f_getTodayLevel(9, 30)
+    if not na(price930am)
+        endIndex = bar_index + 100
+        line930am := line.new(bar_index, price930am, endIndex, price930am, extend=extend.none, color=color930Line, width=1)
+        labelGap = endIndex + 10
+        label930am := label.new(labelGap, price930am, "9:30 AM", textcolor=color930Text, size=size.tiny, style=label.style_label_right, color=color.new(color.white, 100))
+
+    // --- 2:00 PM ---
+    price2pm = f_getTodayLevel(14, 0)
+    if not na(price2pm)
+        endIndex = bar_index + 100
+        line2pm := line.new(bar_index, price2pm, endIndex, price2pm, extend=extend.none, color=color2pmLine, width=1)
+        labelGap = endIndex + 10
+        label2pm := label.new(labelGap, price2pm, "2 PM", textcolor=color2pmText, size=size.tiny, style=label.style_label_right, color=color.new(color.white, 100))
+
+    // --- 6:00 PM ---
+    price6pm = f_getTodayLevel(18, 0)
+    if not na(price6pm)
+        endIndex = bar_index + 100
+        line6pm := line.new(bar_index, price6pm, endIndex, price6pm, extend=extend.none, color=color6pmLine, width=1)
+        labelGap = endIndex + 8
+        label6pm := label.new(labelGap, price6pm, "6 PM", textcolor=color6pmText, size=size.tiny, style=label.style_label_right, color=color.new(color.white, 100))
